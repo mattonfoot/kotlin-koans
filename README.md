@@ -1,16 +1,107 @@
-[![official JetBrains project](https://jb.gg/badges/official-plastic.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
+# command-line-friendly-kotlin-koans
 
-# kotlin-koans-edu
+Fork of <https://github.com/Kotlin/kotlin-koans-edu>
 
-Kotlin Koans are a series of exercises to get you familiar with the Kotlin Syntax.
-Each exercise is created as a failing unit test and your job is to make it pass.
-You can work with Kotlin Koans in one of the following ways:
+These command line friendly Kotlin Koans are 42 exercises that you can do to
+learn Kotlin syntax and concepts. Each Koan is an incomplete code file - you
+need to finish the code so that the unit tests pass. The included Makefile
+will help you quickly get the dependencies to run the tests through the command
+line interface (shell).
 
-- You can play with Koans online: https://play.kotlinlang.org/koans/overview.
+This repo is for you if:
 
-- You can solve the tasks right inside IntelliJ IDEA or Android Studio by
-[installing the EduTools plugin](https://www.jetbrains.com/help/education/install-edutools-plugin.html?section=IntelliJ%20IDEA)
-and [choosing Kotlin Koans course](https://www.jetbrains.com/help/education/learner-start-guide.html?section=Kotlin%20Koans).
+- You want to learn Kotlin **fast** *without any bullshit*.
+- You write code using a text editor and the command line interface.
 
-You don't need this project if you want to solve the tasks. Install the educational plugin or do it online.
-This project contains the task content, so if you want to contribute any changes to the existing tasks or new tasks, please submit new pull request.
+Also, after you've fetched the dependencies, you can **work offline**.
+
+## Quick install
+
+1. Clone this repo.
+
+2. Download dependencies (`kotlinc`, `junit-platform-console-standalone`) using:
+
+    ```
+    make deps
+    ```
+
+    Note that if `kotlinc` is already on your `$PATH`, its download will be skipped.
+
+## Solving koans
+
+1. `cd` to a koan in the "koans" directory.
+
+2. Read the instructions in task.md.
+
+3. Edit the Kotlin code in src/Task.kt.
+
+4. To run the tests:
+
+    ```
+    make test
+    ```
+
+5. Compare your solution with the canonical one:
+
+    ```
+    diff src/Task.kt soln/Task.kt
+    ```
+
+## Dependencies
+
+It's probable that `make deps` will get you all the dependencies you need. This
+will download the Kotlin compiler and the JUnit runner.
+
+The Makefile itself needs:
+
+- GNU make
+- curl
+- java compiler (java-1.8.0-openjdk-devel or higher)
+
+The script to generate the command line friendly koans (`make-koans.py`) needs:
+
+- python3
+- python3-yaml
+
+### More options for installing the dependencies
+
+#### Kotlin compiler
+
+Other options for installing the Kotlin compiler `kotlinc` are here:
+<https://kotlinlang.org/docs/command-line.html>.
+
+Also note that if you use `make deps` to download `kotlinc`, you can move the
+resulting directory "kotlin/kotlinc" to a convenient place and put it on your
+`$PATH`. This lets you use `kotlinc` from anywhere. For example:
+
+```
+mkdir -p /opt
+mv kotlin/kotlinc /opt/
+export PATH=/opt/kotlinc/bin/:$PATH
+```
+
+#### JUnit
+
+You can compile `junit-platform-console-standalone` from the sources:
+<https://github.com/junit-team/junit5>.
+
+You can specify the environment variable `JUNIT` as the path to the
+`junit-platform-console-standalone` jar file if you choose to compile or if it
+is already installed at another location. The koan Makefiles will use this jar
+file to run the tests.
+
+If you have installed the Kotlin compiler and JUnit through other means, you
+can skip running `make deps` and go straight to solving the koans!
+
+## Re-generating command line friendly koans
+
+In the event that more koans are added to the original repo
+(<https://github.com/Kotlin/kotlin-koans-edu>), this repo can be rebased on the
+new version and the command line friendly koans can be regenerated with:
+
+```
+make koans
+```
+
+This will execute the script `make-koans.py`, (needs python3, python3-yaml). It
+will create the "koans" directory with an appropriate Makefile for each koan.
