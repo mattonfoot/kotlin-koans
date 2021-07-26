@@ -15,6 +15,8 @@ This repo is for you if:
 
 Also, after you've fetched the dependencies, you can **work offline**.
 
+![](https://www.sekinfo.org/img/command-line-friendly-kotlin-koans.gif)
+
 ## Quick install
 
 1. Clone this repo.
