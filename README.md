@@ -37,7 +37,7 @@ Also, after you've fetched the dependencies, you can **work offline**.
 
 3. Edit the Kotlin code in src/Task.kt.
 
-4. To run the tests:
+4. Run the tests:
 
     ```
     make test
@@ -48,6 +48,9 @@ Also, after you've fetched the dependencies, you can **work offline**.
     ```
     diff src/Task.kt soln/Task.kt
     ```
+
+    For some koans you can find an alternate solution in "soln2", which tries
+    to improve upon the original solution.
 
 ## Dependencies
 
