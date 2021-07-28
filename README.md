@@ -29,6 +29,11 @@ Also, after you've fetched the dependencies, you can **work offline**.
 
     Note that if `kotlinc` is already on your `$PATH`, its download will be skipped.
 
+You may want to save an offline copy of the Kotlin Language Documentation in
+PDF format, as it is referenced in the koans. See
+<https://kotlinlang.org/docs/kotlin-pdf.html> (direct link:
+<https://kotlinlang.org/docs/kotlin-reference.pdf>).
+
 ## Solving koans
 
 1. `cd` to a koan in the "koans" directory.
