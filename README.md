@@ -40,10 +40,17 @@ PDF format, as it is referenced in the koans. See
 
 2. Edit the Kotlin code in `koans/NN_name/src/`.
 
-3. Run the koans in order (this stops at the first failing koan and prints its `task.md`):
+3. Run the koans in order (stops at the first failing koan and prints its `task.md`):
 
     ```
     make test
+
+    # force running all koans (ignore cache)
+    make test RUN_ALL=1
+
+    # caching notes:
+    # - by default we skip koans that already passed and whose src/test haven't changed
+    # - the runner drops a per-koan stamp file when a koan passes: koans/NN_name/.test-ok
     ```
 
     To run a single koan only:

@@ -11,6 +11,8 @@
 # Built by koan Makefiles
 /util/src/koans-util.jar
 /koans/*/main.jar
+/koans/*/.test-ok
+/koans/*/.last-run
 
 # Python
 __pycache__/

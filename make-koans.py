@@ -24,8 +24,8 @@ def make_koans():
                 config = yaml.safe_load(lesson_f)
                 for koan in config['content']:
                     old_dir = os.path.join(section, koan)
-                    new_dir = os.path.join(KOANS_DIR, "{:02d}_{}".format(
-                        index, normalize_name(koan)))
+                    dir_name = "{:02d}_{}".format(index, normalize_name(koan))
+                    new_dir = os.path.join(KOANS_DIR, dir_name)
 
                     shutil.copytree(
                         old_dir,

@@ -16,7 +16,7 @@ Downloads:
 - Kotlin compiler under `kotlin/` (unless `kotlinc` is already on `$PATH`)
 - `junit-platform-console-standalone` under `junit/`
 
-### Run koans (stops at first failure)
+### Run koans (show first failure)
 
 From repo root:
 
@@ -25,6 +25,16 @@ make test
 ```
 
 This runs koans in order and stops at the first failing koan, printing that koan’s `task.md` so you know what to fix next.
+
+Caching (skip koans that have already passed and whose sources haven’t changed):
+
+```sh
+make test
+make test RUN_ALL=1  # force running everything
+```
+
+The runner writes a stamp file per koan when it passes: `koans/NN_name/.test-ok`.
+
 
 To run a single koan only:
 

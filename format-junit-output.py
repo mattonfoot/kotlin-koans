@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 
 
@@ -38,6 +39,66 @@ def use_color(mode: str) -> bool:
     if os.environ.get("FORCE_COLOR") in {"1", "true", "yes"}:
         return True
     return sys.stdout.isatty()
+
+
+FAILURES_HEADER_RE = re.compile(r"^Failures( \(\d+\))?:\s*$")
+FAILURE_ENTRY_RE = re.compile(r"^\s{2}JUnit\s+(Vintage|Jupiter):")
+
+
+def extract_first_failure(text: str) -> str:
+    """Extract the failures section down to the first failing test block.
+
+    JUnit Console output varies by version/engine, so this is heuristic. If we
+    can't find the expected markers, we fall back to returning the full text.
+    """
+
+    lines = text.splitlines(True)  # keepends
+    start = None
+    for i, raw in enumerate(lines):
+        if FAILURES_HEADER_RE.match(raw.rstrip("\n")):
+            start = i
+            break
+
+    if start is None:
+        return text
+
+    i = start + 1
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i >= len(lines):
+        return "".join(lines[start:])
+
+    entry_start = i
+
+    end = None
+    for j in range(entry_start + 1, len(lines)):
+        l = lines[j].rstrip("\n")
+        if FAILURE_ENTRY_RE.match(l):
+            end = j
+            break
+        if l.startswith("Test run finished after") or (l.startswith("[") and l.endswith("]")):
+            end = j
+            break
+
+    if end is None:
+        end = len(lines)
+
+    # Keep the trailing summary lines too (useful context).
+    summary_start = None
+    for k in range(len(lines) - 1, -1, -1):
+        l = lines[k].rstrip("\n")
+        if not l:
+            continue
+        if l.startswith("Test run finished after") or (l.startswith("[") and l.endswith("]")):
+            summary_start = k
+            continue
+        break
+
+    chunk = lines[start:end]
+    if summary_start is not None and summary_start >= end:
+        chunk.extend(lines[summary_start:])
+
+    return "".join(chunk)
 
 
 def format_output(text: str, *, color: bool) -> str:
@@ -76,10 +137,18 @@ def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(add_help=False)
     p.add_argument("path")
     p.add_argument("--color", choices=["auto", "always", "never"], default="auto")
+    p.add_argument(
+        "--first-failure",
+        action="store_true",
+        help="Only print the first failure block from the Failures section.",
+    )
     args = p.parse_args(argv[1:])
 
     with open(args.path, "r", encoding="utf-8", errors="replace") as f:
         text = f.read()
+
+    if args.first_failure:
+        text = extract_first_failure(text)
 
     sys.stdout.write(format_output(text, color=use_color(args.color)))
     return 0

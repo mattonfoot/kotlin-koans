@@ -27,6 +27,10 @@ deps: ${KOTLINC} ${JUNIT_DL}
 
 PYTHON ?= python3
 TASK_MD_COLOR ?= auto
+# Run behavior
+# - Default: run only koans that changed since their last successful run.
+# - Force full run: make test RUN_ALL=1
+RUN_ALL ?= 0
 
 KOANS_UTIL_JAR = util/src/koans-util.jar
 KOANS_DIRS = $(wildcard koans/[0-9][0-9]_*/)
@@ -36,15 +40,18 @@ ${KOANS_UTIL_JAR}: ${KOTLINC}
 	@${KOTLINC} util/src -d ${KOANS_UTIL_JAR}
 
 .PHONY: test
-# Run koans in order; stop at the first failing koan and print its task.md
+# Run all koans in order. Only print the first failure (compile or test) at the end,
+# along with that koan's task.md so you know what to fix next.
 # Usage:
 #   make test            # run all koans in order
 #   make test KOAN=...   # run a single koan dir, e.g. KOAN=koans/00_hello_world
 #   make test-from N=12  # start from koan index N (00-42)
 
-test: ${KOANS_UTIL_JAR}
+test: ${KOANS_UTIL_JAR} ${JUNIT_DL}
 	@set -e; \
 	KOANS="$${KOAN:-${KOANS_DIRS}}"; \
+	FORCE_ONE=0; \
+	if [ -n "$${KOAN:-}" ]; then FORCE_ONE=1; fi; \
 	START_FROM="$${N:-}"; \
 	START_FROM_PAD="$$START_FROM"; \
 	case "$$START_FROM" in \
@@ -59,34 +66,52 @@ test: ${KOANS_UTIL_JAR}
 			esac; \
 			[ $$FOUND_START -eq 1 ] || continue; \
 		fi; \
+		STAMP="$$d/.test-ok"; \
+		if [ $$FORCE_ONE -eq 0 ] && [ "${RUN_ALL}" != "1" ] && [ -f "$$STAMP" ]; then \
+			if [ "${KOANS_UTIL_JAR}" -nt "$$STAMP" ]; then :; \
+			elif [ -e "${JUNIT}" ] && [ "${JUNIT}" -nt "$$STAMP" ]; then :; \
+			elif find "$$d/src" "$$d/test" -name '*.kt' -newer "$$STAMP" -print -quit 2>/dev/null | grep -q .; then :; \
+			else \
+				printf "==> %s (cached)\n" "$$d"; \
+				continue; \
+			fi; \
+		fi; \
 		printf "\n==> %s\n" "$$d"; \
-		if ! ${KOTLINC} "$$d/src" "$$d/test" -include-runtime -classpath ${JUNIT}:${KOANS_UTIL_JAR} -d "$$d/main.jar"; then \
+		TMP_COMPILE=$$(mktemp -t koan-compile.XXXXXX); \
+		if ! ${KOTLINC} "$$d/src" "$$d/test" -include-runtime -classpath ${JUNIT}:${KOANS_UTIL_JAR} -d "$$d/main.jar" >"$$TMP_COMPILE" 2>&1; then \
+			rm -f "$$STAMP" 2>/dev/null || true; \
 			if [ "${TASK_MD_COLOR}" = "always" ] || { [ "${TASK_MD_COLOR}" = "auto" ] && [ -t 1 ] && [ -z "$${NO_COLOR}" ] && [ "$${TERM}" != "dumb" ]; }; then \
 				BOLD=$$(printf '\033[1m'); RED=$$(printf '\033[31m'); RESET=$$(printf '\033[0m'); \
 				printf "\n$${BOLD}$${RED}First failing koan (compile): %s$${RESET}\n\n" "$$d"; \
 			else \
 				printf "\nFirst failing koan (compile): %s\n\n" "$$d"; \
 			fi; \
+			cat "$$TMP_COMPILE"; \
+			rm -f "$$TMP_COMPILE"; \
+			printf "\n"; \
 			${PYTHON} ./format-task-md.py --color ${TASK_MD_COLOR} "$$d/task.md"; \
 			exit 1; \
 		fi; \
+		rm -f "$$TMP_COMPILE"; \
 		TMP_OUT=$$(mktemp -t koan-junit.XXXXXX); \
 		if java -jar ${JUNIT} execute \
 			-classpath "$$d/main.jar:${KOANS_UTIL_JAR}" \
 			--scan-classpath \
 			--disable-banner \
 			--include-engine=junit-vintage >"$$TMP_OUT" 2>&1; then \
-			${PYTHON} ./format-junit-output.py --color ${TASK_MD_COLOR} "$$TMP_OUT"; \
 			rm -f "$$TMP_OUT"; \
+			touch "$$STAMP"; \
 		else \
-			${PYTHON} ./format-junit-output.py --color ${TASK_MD_COLOR} "$$TMP_OUT"; \
-			rm -f "$$TMP_OUT"; \
+			rm -f "$$STAMP" 2>/dev/null || true; \
 			if [ "${TASK_MD_COLOR}" = "always" ] || { [ "${TASK_MD_COLOR}" = "auto" ] && [ -t 1 ] && [ -z "$${NO_COLOR}" ] && [ "$${TERM}" != "dumb" ]; }; then \
 				BOLD=$$(printf '\033[1m'); RED=$$(printf '\033[31m'); RESET=$$(printf '\033[0m'); \
 				printf "\n$${BOLD}$${RED}First failing koan (tests): %s$${RESET}\n\n" "$$d"; \
 			else \
 				printf "\nFirst failing koan (tests): %s\n\n" "$$d"; \
 			fi; \
+			${PYTHON} ./format-junit-output.py --first-failure --color ${TASK_MD_COLOR} "$$TMP_OUT"; \
+			rm -f "$$TMP_OUT"; \
+			printf "\n"; \
 			${PYTHON} ./format-task-md.py --color ${TASK_MD_COLOR} "$$d/task.md"; \
 			exit 1; \
 		fi; \
@@ -96,6 +121,7 @@ test: ${KOANS_UTIL_JAR}
 .PHONY: test-from
 test-from:
 	@$(MAKE) test N=$(N)
+
 
 koans:
 	@./make-koans.py
