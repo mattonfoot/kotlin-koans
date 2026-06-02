@@ -37,7 +37,9 @@ project(':util') {
 }
 
 subprojects { p ->
-    if (!p.path.startsWith(':koans:')) return
+    if (!p.path.startsWith(':koans:')) {
+        return
+    }
 
     apply plugin: 'org.jetbrains.kotlin.jvm'
 
@@ -78,6 +80,13 @@ subprojects { p ->
     def execOps = project.services.get(org.gradle.process.ExecOperations)
     def tasksToCheck = ['compileKotlin', 'compileTestKotlin', 'test'].collect { tasks.named(it) }
 
+    // Gradle captures/redirects stdout, so the formatter can't reliably detect a TTY.
+    // For "auto", default to color unless the user explicitly disables it.
+    def requestedColor = taskMdColor()
+    def term = System.getenv('TERM') ?: ''
+    def noColor = System.getenv('NO_COLOR') != null
+    def formatterColorArg = (requestedColor == 'never') ? 'never' : (requestedColor == 'always') ? 'always' : ((noColor || term == 'dumb') ? 'never' : 'always')
+
     def printTaskMdIfFailed = tasks.register('printTaskMdIfFailed') {
         doLast {
             if (!taskMdFile.exists()) return
@@ -100,7 +109,7 @@ subprojects { p ->
                         pythonExe(),
                         formatterPath,
                         '--color',
-                        taskMdColor(),
+                        formatterColorArg,
                         taskMdFile.absolutePath
                     )
                     standardOutput = System.out

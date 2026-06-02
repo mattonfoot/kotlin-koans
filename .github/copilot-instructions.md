@@ -21,6 +21,12 @@ From repo root:
 
 ```sh
 ./gradlew test
+
+# (optional) suppress Gradle's "Problems report" HTML link
+./gradlew test --no-problems-report
+
+# (optional) suppress Gradle deprecation warning footer
+./gradlew test --warning-mode=none
 ```
 
 This runs koans in order and stops at the first failing koan, printing that koan’s `task.md` so you know what to fix next.

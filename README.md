@@ -30,6 +30,12 @@ Also, after you've fetched the dependencies, you can **work offline**.
 
     ```
     ./gradlew test
+
+    # (optional) suppress Gradle's "Problems report" HTML link
+    ./gradlew test --no-problems-report
+
+    # (optional) suppress Gradle deprecation warning footer
+    ./gradlew test --warning-mode=none
     ```
 
 You may want to save an offline copy of the Kotlin Language Documentation in
