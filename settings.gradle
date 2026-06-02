@@ -1,0 +1,14 @@
+rootProject.name = 'command-line-friendly-kotlin-koans'
+
+include(':util')
+project(':util').projectDir = file('util')
+
+def koanDirs = (file('koans').listFiles() ?: [])
+    .findAll { it.isDirectory() && (it.name ==~ /\d\d_.*/) }
+    .sort { a, b -> a.name.substring(0, 2).toInteger() <=> b.name.substring(0, 2).toInteger() }
+
+koanDirs.each { dir ->
+    def name = dir.name
+    include(":koans:${name}")
+    project(":koans:${name}").projectDir = dir
+}

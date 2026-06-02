@@ -1,0 +1,154 @@
+plugins {
+    id 'base'
+    id 'org.jetbrains.kotlin.jvm' version '2.3.21' apply false
+}
+
+allprojects {
+    repositories {
+        mavenCentral()
+    }
+}
+
+def junit4Version = '4.13.2'
+def junit5Version = '5.11.2'
+def junitPlatformVersion = '1.11.2'
+
+def taskMdColor() {
+    System.getenv('TASK_MD_COLOR') ?: 'auto'
+}
+
+def pythonExe() {
+    System.getenv('PYTHON') ?: 'python3'
+}
+
+project(':util') {
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+
+    kotlin {
+        sourceSets {
+            main {
+                kotlin.srcDirs = ['src']
+            }
+            test {
+                kotlin.srcDirs = []
+            }
+        }
+    }
+}
+
+subprojects { p ->
+    if (!p.path.startsWith(':koans:')) return
+
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+
+    kotlin {
+        sourceSets {
+            main {
+                kotlin.srcDirs = ['src']
+            }
+            test {
+                kotlin.srcDirs = ['test']
+            }
+        }
+    }
+
+    dependencies {
+        implementation project(':util')
+        testImplementation "junit:junit:${junit4Version}"
+        testRuntimeOnly "org.junit.vintage:junit-vintage-engine:${junit5Version}"
+        // Gradle 9+ requires the launcher to be present on the test runtime classpath.
+        testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitPlatformVersion}"
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+
+    def printTaskMdIfFailed = tasks.register('printTaskMdIfFailed') {
+        doLast {
+            def taskMd = file('task.md')
+            if (!taskMd.exists()) return
+
+            def failing = ['compileKotlin', 'compileTestKotlin', 'test']
+                .collect { tasks.findByName(it) }
+                .find { it != null && it.state.failure != null }
+
+            if (failing == null) return
+
+            def kind = (failing.name == 'test') ? 'tests' : 'compile'
+
+            println ''
+            println "First failing koan (${kind}): ${project.projectDir}"
+            println ''
+
+            try {
+                def execOps = project.services.get(org.gradle.process.ExecOperations)
+                def result = execOps.exec {
+                    commandLine(
+                        pythonExe(),
+                        rootProject.file('format-task-md.py').absolutePath,
+                        '--color',
+                        taskMdColor(),
+                        taskMd.absolutePath
+                    )
+                    standardOutput = System.out
+                    errorOutput = System.err
+                    ignoreExitValue = true
+                }
+                if (result.exitValue != 0) {
+                    println "(formatter exited with code ${result.exitValue}; printing raw task.md)"
+                    println taskMd.getText('UTF-8')
+                }
+            } catch (Exception e) {
+                println "(failed to run formatter; printing raw task.md)"
+                println taskMd.getText('UTF-8')
+            }
+        }
+    }
+
+    tasks.matching { it.name in ['compileKotlin', 'compileTestKotlin', 'test'] }.configureEach {
+        finalizedBy(printTaskMdIfFailed)
+    }
+}
+
+// Run koans in order and stop at the first failure.
+def koansTest = tasks.register('test') {
+    group = 'verification'
+    description = 'Run koans in order and stop at the first failing koan.'
+}
+
+gradle.projectsEvaluated {
+    def koanProjects = rootProject.subprojects
+        .findAll { it.path.startsWith(':koans:') }
+        .sort { it.projectDir.name.substring(0, 2).toInteger() }
+
+    if (!koanProjects) return
+
+    for (int i = 1; i < koanProjects.size(); i++) {
+        def prev = koanProjects[i - 1]
+        def curr = koanProjects[i]
+
+        curr.tasks.named('test').configure {
+            dependsOn(prev.tasks.named('test'))
+        }
+
+        curr.tasks.matching { it.name in ['compileKotlin', 'compileTestKotlin', 'test'] }.configureEach {
+            mustRunAfter(prev.tasks.named('test'))
+        }
+    }
+
+    koansTest.configure {
+        dependsOn(koanProjects.last().tasks.named('test'))
+    }
+}
+
+tasks.register('koans') {
+    group = 'build'
+    description = 'Regenerate koans/ using make-koans.py (requires python3-yaml).'
+
+    doLast {
+        exec {
+            commandLine('python3', rootProject.file('make-koans.py').absolutePath)
+        }
+    }
+}

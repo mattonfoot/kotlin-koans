@@ -4,9 +4,8 @@ Fork of <https://github.com/Kotlin/kotlin-koans-edu>
 
 These command line friendly Kotlin Koans are 42 exercises that you can do to
 learn Kotlin syntax and concepts. Each Koan is an incomplete code file - you
-need to finish the code so that the unit tests pass. The included Makefile
-will help you quickly get the dependencies to run the tests through the command
-line interface (shell).
+need to finish the code so that the unit tests pass. The included Gradle build
+lets you run everything from the command line quickly and incrementally.
 
 This repo is for you if:
 
@@ -21,13 +20,17 @@ Also, after you've fetched the dependencies, you can **work offline**.
 
 1. Clone this repo.
 
-2. Download dependencies (`kotlinc`, `junit-platform-console-standalone`) using:
+2. Download the Gradle distribution (via the Gradle Wrapper):
 
     ```
-    make deps
+    ./gradlew --version
     ```
 
-    Note that if `kotlinc` is already on your `$PATH`, its download will be skipped.
+3. Run the koans:
+
+    ```
+    ./gradlew test
+    ```
 
 You may want to save an offline copy of the Kotlin Language Documentation in
 PDF format, as it is referenced in the koans. See
@@ -43,20 +46,24 @@ PDF format, as it is referenced in the koans. See
 3. Run the koans in order (stops at the first failing koan and prints its `task.md`):
 
     ```
-    make test
+    ./gradlew test
 
-    # force running all koans (ignore cache)
-    make test RUN_ALL=1
-
-    # caching notes:
-    # - by default we skip koans that already passed and whose src/test haven't changed
-    # - the runner drops a per-koan stamp file when a koan passes: koans/NN_name/.test-ok
+    # force re-running tasks (ignore Gradle up-to-date checks)
+    ./gradlew test --rerun-tasks
     ```
 
     To run a single koan only:
 
     ```
-    make test KOAN=koans/00_hello_world
+    ./gradlew :koans:00_hello_world:test
+    ```
+
+    Colour output controls (for printed `task.md`):
+
+    ```
+    TASK_MD_COLOR=auto   ./gradlew test  # default
+    TASK_MD_COLOR=always ./gradlew test
+    TASK_MD_COLOR=never  ./gradlew test
     ```
 
 4. Compare your solution with the canonical one (from within a koan directory):
@@ -70,14 +77,9 @@ PDF format, as it is referenced in the koans. See
 
 ## Dependencies
 
-It's probable that `make deps` will get you all the dependencies you need. This
-will download the Kotlin compiler and the JUnit runner.
-
-The Makefile itself needs:
-
-- GNU make
-- curl
-- java compiler (java-1.8.0-openjdk-devel or higher)
+Dependencies are managed by Gradle and downloaded from Maven Central on demand
+(Kotlin + JUnit). After the first successful download you can usually work
+offline using Gradle’s local caches.
 
 The script to generate the command line friendly koans (`make-koans.py`) needs:
 
@@ -106,13 +108,11 @@ export PATH=/opt/kotlinc/bin/:$PATH
 You can compile `junit-platform-console-standalone` from the sources:
 <https://github.com/junit-team/junit5>.
 
-You can specify the environment variable `JUNIT` as the path to the
-`junit-platform-console-standalone` jar file if you choose to compile or if it
-is already installed at another location. The root Makefile will use this jar
-file to run the tests.
+If you need to see which dependencies are in use, run:
 
-If you have installed the Kotlin compiler and JUnit through other means, you
-can skip running `make deps` and go straight to solving the koans!
+```
+./gradlew dependencies
+```
 
 ## Re-generating command line friendly koans
 
@@ -121,7 +121,7 @@ In the event that more koans are added to the original repo
 new version and the command line friendly koans can be regenerated with:
 
 ```
-make koans
+./gradlew koans
 ```
 
 This will execute the script `make-koans.py`, (needs python3, python3-yaml). It
