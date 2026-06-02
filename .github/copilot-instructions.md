@@ -16,50 +16,54 @@ Downloads:
 - Kotlin compiler under `kotlin/` (unless `kotlinc` is already on `$PATH`)
 - `junit-platform-console-standalone` under `junit/`
 
-### Run tests for a single koan
+### Run koans (stops at first failure)
 
-From *inside a specific koan directory* (e.g. `koans/00_hello_world/`):
+From repo root:
 
 ```sh
 make test
 ```
 
-Useful targets:
+This runs koans in order and stops at the first failing koan, printing that koan’s `task.md` so you know what to fix next.
+
+To run a single koan only:
 
 ```sh
-make main.jar   # compile src + test into a runnable jar
+make test KOAN=koans/00_hello_world
 ```
 
 ### Run a single test (class or method)
 
-Koans are executed via the JUnit Platform Console (with the **junit-vintage** engine for JUnit 4 tests). From inside a koan directory, build first:
+Koans are executed via the JUnit Platform Console (with the **junit-vintage** engine for JUnit 4 tests).
+
+First, compile the koan (from repo root):
 
 ```sh
-make main.jar
+make test KOAN=koans/00_hello_world  # compiles main.jar then runs all tests in that koan
 ```
 
-Then run:
+Then (optionally) select a single test:
 
 ```sh
 # Run one test class
-java -jar ../../junit/*.jar execute \
-  -classpath main.jar:../../util/src/koans-util.jar \
+java -jar junit/*.jar execute \
+  -classpath koans/00_hello_world/main.jar:util/src/koans-util.jar \
   --disable-banner \
   --include-engine=junit-vintage \
   --select-class TestStart
 
 # Run one test method
-java -jar ../../junit/*.jar execute \
-  -classpath main.jar:../../util/src/koans-util.jar \
+java -jar junit/*.jar execute \
+  -classpath koans/00_hello_world/main.jar:util/src/koans-util.jar \
   --disable-banner \
   --include-engine=junit-vintage \
   --select-method TestStart#testOk
 ```
 
 Notes:
-- The koan `Makefile` sets `JUNIT ?= ../../junit/*.jar`. You can override it:
+- Override the JUnit Console jar path if needed:
   `make test JUNIT=/path/to/junit-platform-console-standalone.jar`
-- `KOTLINC` is resolved from `$PATH` first, otherwise `../../kotlin/kotlinc/bin/kotlinc`.
+- `KOTLINC` is resolved from `$PATH` first; otherwise the repo-local compiler under `kotlin/` is used.
 
 ## High-level architecture (how a koan runs)
 
@@ -83,13 +87,11 @@ Test execution pipeline (per koan):
 - **Work in `src/` only when solving**: tests assert on function names/signatures; avoid changing public signatures unless the task explicitly says so.
 - **`soln/` is reference, not a target**: don’t “fix” failing tests by editing `soln/`.
 - Many tasks start with `TODO()` placeholders; replace only the placeholder expression(s) while preserving surrounding structure unless necessary.
-- To compare your solution with the canonical one:
+- To compare your solution with the canonical one (from within a koan directory):
 
   ```sh
   diff src/Task.kt soln/Task.kt
   ```
-
-- Koan Makefiles are uniform and rely on **relative paths** (`../../...`), so commands should generally be run from within the koan directory.
 
 ## Regenerating koans
 
@@ -99,7 +101,7 @@ Repo root provides:
 make koans
 ```
 
-This runs `./make-koans.py`, which generates a fresh `koans/` tree and writes a standard `Makefile` into each koan directory.
+This runs `./make-koans.py`, which generates a fresh `koans/` tree.
 
 Important details from `make-koans.py`:
 - It expects the upstream course metadata files (e.g. `course-info.yaml` / `lesson-info.yaml`) to be present at repo root.

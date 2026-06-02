@@ -36,19 +36,23 @@ PDF format, as it is referenced in the koans. See
 
 ## Solving koans
 
-1. `cd` to a koan in the "koans" directory.
+1. Read the instructions in `koans/NN_name/task.md`.
 
-2. Read the instructions in task.md.
+2. Edit the Kotlin code in `koans/NN_name/src/`.
 
-3. Edit the Kotlin code in src/Task.kt.
-
-4. Run the tests:
+3. Run the koans in order (this stops at the first failing koan and prints its `task.md`):
 
     ```
     make test
     ```
 
-5. Compare your solution with the canonical one:
+    To run a single koan only:
+
+    ```
+    make test KOAN=koans/00_hello_world
+    ```
+
+4. Compare your solution with the canonical one (from within a koan directory):
 
     ```
     diff src/Task.kt soln/Task.kt
@@ -97,7 +101,7 @@ You can compile `junit-platform-console-standalone` from the sources:
 
 You can specify the environment variable `JUNIT` as the path to the
 `junit-platform-console-standalone` jar file if you choose to compile or if it
-is already installed at another location. The koan Makefiles will use this jar
+is already installed at another location. The root Makefile will use this jar
 file to run the tests.
 
 If you have installed the Kotlin compiler and JUnit through other means, you
@@ -114,4 +118,4 @@ make koans
 ```
 
 This will execute the script `make-koans.py`, (needs python3, python3-yaml). It
-will create the "koans" directory with an appropriate Makefile for each koan.
+will create the "koans" directory.

@@ -11,3 +11,7 @@
 # Built by koan Makefiles
 /util/src/koans-util.jar
 /koans/*/main.jar
+
+# Python
+__pycache__/
+*.pyc
