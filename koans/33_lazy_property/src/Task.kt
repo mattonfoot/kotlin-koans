@@ -1,4 +1,4 @@
-class LazyProperty(val initializer: () -> Int) {
+class LazyProperty(val initialiser: () -> Int) {
     /* TODO */
     val lazy: Int
         get() {

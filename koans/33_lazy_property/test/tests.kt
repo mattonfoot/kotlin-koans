@@ -4,21 +4,21 @@ import org.junit.Test
 class TestLazyProperty {
     @Test(timeout = 1000)
     fun testLazy() {
-        var initialized = false
-        val lazyProperty = LazyProperty { initialized = true; 42 }
-        Assert.assertFalse("Property shouldn't be initialized before access", initialized)
+        var initialised = false
+        val lazyProperty = LazyProperty { initialised = true; 42 }
+        Assert.assertFalse("Property shouldn't be initialised before access", initialised)
         val result: Int = lazyProperty.lazy
-        Assert.assertTrue("Property should be initialized after access", initialized)
-        Assert.assertTrue("Property should be initialized after access", 42 == result)
+        Assert.assertTrue("Property should be initialised after access", initialised)
+        Assert.assertTrue("Property should be initialised after access", 42 == result)
     }
 
     @Test(timeout = 1000)
-    fun initializedOnce() {
-        var initialized = 0
-        val lazyProperty = LazyProperty { initialized++; 42 }
+    fun initialisedOnce() {
+        var initialised = 0
+        val lazyProperty = LazyProperty { initialised++; 42 }
         lazyProperty.lazy
         lazyProperty.lazy
-        Assert.assertEquals("Lazy property should be initialized only once", 1, initialized)
+        Assert.assertEquals("Lazy property should be initialised only once", 1, initialised)
 
     }
 }

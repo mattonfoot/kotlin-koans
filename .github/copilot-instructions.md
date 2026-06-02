@@ -42,7 +42,7 @@ To run a single koan only:
 make test KOAN=koans/00_hello_world
 ```
 
-Color output controls:
+Colour output controls:
 
 ```sh
 make test TASK_MD_COLOR=auto    # default

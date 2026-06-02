@@ -2,7 +2,7 @@
 
 Learn about
 [collection ordering](https://kotlinlang.org/docs/reference/collection-ordering.html)
-and the
+and
 [the difference](https://kotlinlang.org/docs/reference/collection-operations.html#write-operations)
 between operations in-place on mutable collections and operations returning new collections. 
 
