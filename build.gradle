@@ -62,34 +62,46 @@ subprojects { p ->
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
+
+        testLogging {
+            events "failed"
+            exceptionFormat "full"
+            showExceptions true
+            showCauses true
+            showStackTraces true
+        }
     }
+
+    def taskMdFile = project.file('task.md')
+    def koanDir = project.projectDir
+    def formatterPath = rootProject.file('format-task-md.py').absolutePath
+    def execOps = project.services.get(org.gradle.process.ExecOperations)
+    def tasksToCheck = ['compileKotlin', 'compileTestKotlin', 'test'].collect { tasks.named(it) }
 
     def printTaskMdIfFailed = tasks.register('printTaskMdIfFailed') {
         doLast {
-            def taskMd = file('task.md')
-            if (!taskMd.exists()) return
+            if (!taskMdFile.exists()) return
 
-            def failing = ['compileKotlin', 'compileTestKotlin', 'test']
-                .collect { tasks.findByName(it) }
-                .find { it != null && it.state.failure != null }
+            def failing = tasksToCheck
+                .collect { it.get() }
+                .find { it.state.failure != null }
 
             if (failing == null) return
 
             def kind = (failing.name == 'test') ? 'tests' : 'compile'
 
             println ''
-            println "First failing koan (${kind}): ${project.projectDir}"
+            println "First failing koan (${kind}): ${koanDir}"
             println ''
 
             try {
-                def execOps = project.services.get(org.gradle.process.ExecOperations)
                 def result = execOps.exec {
                     commandLine(
                         pythonExe(),
-                        rootProject.file('format-task-md.py').absolutePath,
+                        formatterPath,
                         '--color',
                         taskMdColor(),
-                        taskMd.absolutePath
+                        taskMdFile.absolutePath
                     )
                     standardOutput = System.out
                     errorOutput = System.err
@@ -97,11 +109,11 @@ subprojects { p ->
                 }
                 if (result.exitValue != 0) {
                     println "(formatter exited with code ${result.exitValue}; printing raw task.md)"
-                    println taskMd.getText('UTF-8')
+                    println taskMdFile.getText('UTF-8')
                 }
             } catch (Exception e) {
                 println "(failed to run formatter; printing raw task.md)"
-                println taskMd.getText('UTF-8')
+                println taskMdFile.getText('UTF-8')
             }
         }
     }
