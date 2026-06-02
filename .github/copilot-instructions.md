@@ -32,6 +32,14 @@ To run a single koan only:
 make test KOAN=koans/00_hello_world
 ```
 
+Color output controls:
+
+```sh
+make test TASK_MD_COLOR=auto    # default
+make test TASK_MD_COLOR=always
+make test TASK_MD_COLOR=never
+```
+
 ### Run a single test (class or method)
 
 Koans are executed via the JUnit Platform Console (with the **junit-vintage** engine for JUnit 4 tests).
