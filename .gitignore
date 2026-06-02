@@ -3,3 +3,11 @@
 /.coursecreator/
 /**/build
 /**/out
+
+# Downloaded by `make deps`
+/junit/
+/kotlin/
+
+# Built by koan Makefiles
+/util/src/koans-util.jar
+/koans/*/main.jar

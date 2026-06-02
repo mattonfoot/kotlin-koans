@@ -1,9 +1,9 @@
-KOTLIN_VERSION = 1.5.21
+KOTLIN_VERSION = 2.3.21
 KOTLIN_ZIP = kotlin-compiler-${KOTLIN_VERSION}.zip
 KOTLIN_URL = https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/${KOTLIN_ZIP}
 KOTLINC = "$(shell which kotlinc 2>/dev/null || printf kotlin/kotlinc/bin/kotlinc)"
 
-JUNIT_VERSION = 1.7.2
+JUNIT_VERSION = 1.11.2
 JUNIT_JAR = junit-platform-console-standalone-${JUNIT_VERSION}.jar
 JUNIT_URL = https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/${JUNIT_JAR}
 JUNIT = junit/${JUNIT_JAR}

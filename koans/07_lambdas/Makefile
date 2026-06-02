@@ -15,9 +15,8 @@ main.jar: ${KOANS_UTIL_JAR}
 # Execute JUNIT runner on jar
 .PHONY: test
 test: main.jar
-	@java -jar ${JUNIT} \
+	@java -jar ${JUNIT} execute \
 		-classpath main.jar:${KOANS_UTIL_JAR} \
 		--scan-classpath \
 		--disable-banner \
-		--include-engine=junit-vintage \
-		| sed '/Test run finished after/Q'
+		--include-engine=junit-vintage

@@ -42,14 +42,14 @@ Then run:
 
 ```sh
 # Run one test class
-java -jar ../../junit/*.jar \
+java -jar ../../junit/*.jar execute \
   -classpath main.jar:../../util/src/koans-util.jar \
   --disable-banner \
   --include-engine=junit-vintage \
   --select-class TestStart
 
 # Run one test method
-java -jar ../../junit/*.jar \
+java -jar ../../junit/*.jar execute \
   -classpath main.jar:../../util/src/koans-util.jar \
   --disable-banner \
   --include-engine=junit-vintage \
